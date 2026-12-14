@@ -141,7 +141,8 @@ function hentiGPS() { if (pantauGPS !== null) navigator.geolocation.clearWatch(p
 
 function jualan() {
   const now = new Date(), r = L.ringkasanHari(data.penjualan, L.tanggalLokal(now));
-  const next = L.titikBerikutnya(data.jadwal, jamDari(now)), lok = data.jualan.lokasi, buka = data.jualan.buka;
+  const sekarang = L.titikSekarang(data.jadwal, jamDari(now)), next = L.titikBerikutnya(data.jadwal, jamDari(now));
+  const lok = data.jualan.lokasi, buka = data.jualan.buka;
   const tglTeks = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
   const namaMenu = Object.fromEntries(data.menu.map(m => [m.id, m.nama]));
   return `<div class="row"><div class="ava">${inisial(data.penjual)}</div>
@@ -149,8 +150,8 @@ function jualan() {
   <div class="status ${buka ? 'on' : ''}" style="margin-top:16px">
     <div class="row"><h2 class="grow">${buka ? 'Sedang Jualan' : 'Belum Jualan'}</h2>
       <button class="toggle" id="buka" aria-pressed="${buka}" aria-label="Buka Jualan"></button></div>
-    <p>${buka ? (lok ? `Lokasi diperbarui ${jamDari(new Date(lok.waktu)).replace(':', '.')} · akurasi ${lok.akurasi} m · <a href="https://maps.google.com/?q=${lok.lat},${lok.lng}" target="_blank" rel="noopener">lihat peta</a>` : 'Mencari lokasi HP...') : 'Tekan tombol untuk mulai berbagi lokasi rombong.'}</p>
-    <p><b>${next ? `Berikutnya: ${esc(next.titik)}, ${jam(next.jam)}` : 'Jadwal hari ini sudah selesai'}</b></p>
+    <p>${buka ? (lok ? `Pembeli bisa melihat posisi rombong (terkirim pukul ${jam(jamDari(new Date(lok.waktu)))}). <a href="https://maps.google.com/?q=${lok.lat},${lok.lng}" target="_blank" rel="noopener">Cek di peta</a>` : 'Sedang mencari posisi HP...') : 'Nyalakan saat mulai berangkat, supaya pembeli tahu posisi rombong.'}</p>
+    ${sekarang || next ? `<p><b>${sekarang ? `Sekarang di ${esc(sekarang.titik)}` : `Titik pertama: ${esc(next.titik)}, ${jam(next.jam)}`}</b>${sekarang && next ? `<br>Lalu ${esc(next.titik)}, ${jam(next.jam)}` : ''}</p>` : ''}
   </div>
   <div class="stats">${[['Terjual', r.porsi, 'porsi'], ['Omzet', L.rupiah(r.omzet), `${r.transaksi} transaksi`], ['Stempel', r.stempel, 'diberikan']].map(([a, b, c]) =>
     `<div class="card"><span class="mid">${a}</span><b>${b}</b><span class="mid">${c}</span></div>`).join('')}</div>
@@ -208,7 +209,7 @@ function pasangCatat() {
   document.querySelectorAll('[data-plus]').forEach(b => (b.onclick = () => { c.porsi[b.dataset.plus] = (c.porsi[b.dataset.plus] || 0) + 1; tampil(); }));
   document.querySelectorAll('[data-min]').forEach(b => (b.onclick = () => { c.porsi[b.dataset.min] = Math.max(0, (c.porsi[b.dataset.min] || 0) - 1); tampil(); }));
   const g = $('#ganti'); if (g) g.onclick = () => { c.pembeli = null; tampil(); };
-  const s = $('#scan'); if (s) s.onclick = mulaiKamera;
+  const s = $('#scan'); if (s) s.onclick = () => mulaiKamera(h => { hentiKamera(); c.pembeli = { wa: h.wa, nama: data.pelanggan[h.wa]?.nama || h.nama }; tampil(); });
   const f = $('#fHp');
   if (f) {
     $('#hp').oninput = () => {
@@ -235,23 +236,38 @@ function pasangCatat() {
   };
 }
 
-// Scan QR kartu pakai BarcodeDetector bawaan browser (Chrome Android). iPhone: pakai Nomor HP.
+// Scan QR kartu: BarcodeDetector bawaan browser (Chrome Android), selain itu jsQR (iPhone, Firefox).
 let aliran = null;
 function hentiKamera() { aliran?.getTracks().forEach(t => t.stop()); aliran = null; }
-async function mulaiKamera() {
-  if (!('BarcodeDetector' in window)) return toast('Scan QR belum didukung browser ini. Pakai tab Nomor HP.', true);
+async function pembacaQR() {
+  if ('BarcodeDetector' in window) {
+    const det = new BarcodeDetector({ formats: ['qr_code'] });
+    return async v => (await det.detect(v).catch(() => [])).map(b => b.rawValue);
+  }
+  if (!window.jsQR) await new Promise((ok, gagal) => {
+    const sc = document.createElement('script'); sc.src = 'vendor/jsQR.js'; sc.onload = ok; sc.onerror = gagal; document.head.append(sc);
+  });
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+  return async v => {
+    if (!v.videoWidth) return [];
+    const k = Math.min(1, 640 / v.videoWidth); cv.width = v.videoWidth * k; cv.height = v.videoHeight * k;
+    g.drawImage(v, 0, 0, cv.width, cv.height);
+    const r = window.jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+    return r ? [r.data] : [];
+  };
+}
+async function mulaiKamera(dapat) {
+  let baca;
+  try { baca = await pembacaQR(); } catch { return toast('Pembaca QR gagal dimuat. Pakai tab Nomor HP.', true); }
   try { aliran = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); }
   catch { return toast('Kamera tidak bisa dibuka. Izinkan kamera atau pakai Nomor HP.', true); }
   const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.srcObject = aliran;
   $('#kamera').replaceChildren(v); await v.play();
-  const det = new BarcodeDetector({ formats: ['qr_code'] });
   const cari = async () => {
     if (!aliran) return;
-    const hasil = (await det.detect(v).catch(() => [])).map(b => L.bacaKodeKartu(b.rawValue)).find(Boolean);
-    if (!hasil) return setTimeout(cari, 300);
-    hentiKamera();
-    catat.pembeli = { wa: hasil.wa, nama: data.pelanggan[hasil.wa]?.nama || hasil.nama };
-    tampil();
+    const hasil = (await baca(v)).map(L.bacaKodeKartu).find(Boolean);
+    if (!hasil) return setTimeout(cari, 250);
+    dapat(hasil);
   };
   cari();
 }
@@ -289,9 +305,10 @@ function pasangAtur() {
 
 function qrRombong() {
   return `${atas('QR Rombong', '#/atur')}
-  <div class="qrcard"><b style="font-size:20px">Pentol Barokah</b><p>${esc(data.penjual)}</p>
+  <div class="qrcard"><b style="font-size:22px">Kartu Stempel</b><p>Pentol Barokah · ${esc(data.penjual)}</p>
     <div class="qrbox">${svgQR(urlApp()).svg}</div>
-    <b>Scan untuk lihat posisi rombong, pesan duluan, dan kumpulkan stempel</b></div>
+    <b>Scan untuk ambil kartu stempel dan lihat posisi rombong</b>
+    <p class="beda">Bukan untuk bayar</p></div>
   <button class="btn" id="unduh">${ik('download')}Unduh untuk Dicetak</button>
   <button class="btn ghost" id="bagi">${ik('share')}Bagikan ke Story WhatsApp</button>
   <p class="mid center" style="margin-top:12px">Tempel stiker QR di rombong dan tawarkan ke pembeli saat melayani.</p>`;
@@ -302,13 +319,15 @@ async function gambarQR() {
   await document.fonts.ready;
   g.fillStyle = '#C2410C'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#FFFFFF'; g.textAlign = 'center';
-  g.font = '800 88px "Plus Jakarta Sans", sans-serif'; g.fillText('Pentol Barokah', W / 2, 190);
-  g.fillStyle = '#FFEDD5'; g.font = '500 44px "Plus Jakarta Sans", sans-serif'; g.fillText(data.penjual, W / 2, 260);
+  g.font = '800 96px "Plus Jakarta Sans", sans-serif'; g.fillText('Kartu Stempel', W / 2, 180);
+  g.fillStyle = '#FFEDD5'; g.font = '600 44px "Plus Jakarta Sans", sans-serif'; g.fillText('Pentol Barokah · ' + data.penjual, W / 2, 255);
   g.fillStyle = '#FFFFFF'; g.beginPath(); g.roundRect(190, 330, 700, 700, 48); g.fill();
   const s = 620 / n; g.fillStyle = '#1C1917';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(230 + c * s, 370 + r * s, s + 0.5, s + 0.5);
   g.fillStyle = '#FFFFFF'; g.font = '700 46px "Plus Jakarta Sans", sans-serif';
-  ['Scan untuk lihat posisi rombong,', 'pesan duluan, dan kumpulkan stempel'].forEach((t, i) => g.fillText(t, W / 2, 1130 + i * 64));
+  ['Scan untuk ambil kartu stempel', 'dan lihat posisi rombong'].forEach((t, i) => g.fillText(t, W / 2, 1110 + i * 62));
+  g.fillStyle = '#FEF3C7'; g.beginPath(); g.roundRect(330, 1210, 420, 76, 38); g.fill();
+  g.fillStyle = '#92400E'; g.font = '800 40px "Plus Jakarta Sans", sans-serif'; g.fillText('Bukan untuk bayar', W / 2, 1262);
   return new Promise(ok => cv.toBlob(ok, 'image/png'));
 }
 function pasangQR() {
@@ -320,7 +339,7 @@ function pasangQR() {
   $('#bagi').onclick = async () => {
     const file = new File([await gambarQR()], 'qr-rombong-pentol-barokah.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: 'Pentol Barokah: lihat posisi rombong dan kumpulkan stempel ' + urlApp() }); } catch { /* batal */ }
+      try { await navigator.share({ files: [file], text: 'Kartu stempel Pentol Barokah, scan atau buka ' + urlApp() }); } catch { /* batal */ }
     } else { toast('Browser ini belum bisa berbagi gambar, QR diunduh saja.'); unduh(); }
   };
 }

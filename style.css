@@ -79,6 +79,7 @@ video { width: 100%; border-radius: 16px; background: #000; margin-top: 10px; }
 .qrbox svg { width: 100%; height: auto; display: block; }
 .qrcard { background: var(--p); color: var(--w); border-radius: 24px; padding: 20px; text-align: center; box-shadow: var(--shadow); }
 .qrcard p { color: var(--ps); }
+.qrcard .beda { display: block; width: fit-content; margin: 12px auto 0; background: var(--accs); color: #92400E; border-radius: 99px; padding: 6px 16px; font-weight: 800; }
 
 nav.bawah { position: fixed; left: 0; right: 0; bottom: 0; background: var(--w); border-top: 1px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); }
 nav.bawah a { flex: 0 1 160px; display: flex; flex-direction: column; align-items: center; padding: 10px 0; color: var(--mid); text-decoration: none; font-size: 12px; font-weight: 700; }

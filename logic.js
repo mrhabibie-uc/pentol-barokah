@@ -55,6 +55,11 @@ export function titikBerikutnya(jadwal, jamSekarang) {
   return [...jadwal].sort((a, b) => a.jam.localeCompare(b.jam)).find(t => t.jam > jamSekarang) || null;
 }
 
+// Titik yang sedang berjalan: jadwal terakhir yang jamnya sudah lewat, atau null kalau belum mulai.
+export function titikSekarang(jadwal, jamSekarang) {
+  return [...jadwal].sort((a, b) => a.jam.localeCompare(b.jam)).filter(t => t.jam <= jamSekarang).pop() || null;
+}
+
 // Isi QR kartu pembeli, discan penjual di Catat Penjualan.
 export const kodeKartu = (wa, nama) => 'PB|' + wa + '|' + nama;
 
