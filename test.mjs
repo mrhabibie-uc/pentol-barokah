@@ -40,3 +40,32 @@ test('QR kartu pembeli bolak-balik', () => {
   assert.equal(L.bacaKodeKartu('https://contoh.com'), null);
   assert.equal(L.bacaKodeKartu('PB|123|x'), null);
 });
+
+test('jadwal hari ini dan pilihan ambil pre-order', () => {
+  const jadwal = [{ jam: '12:00', titik: 'Depan SDN' }, { jam: '06:30', titik: 'Depan SDN' }, { jam: '09:30', titik: 'Perum Griya' }, { jam: '14:00', titik: 'Warung' }];
+  assert.deepEqual(L.statusJadwal(jadwal, '10:00').map(t => t.label), ['Selesai', 'Sekarang', 'Berikutnya', 'Nanti']);
+  assert.deepEqual(L.statusJadwal(jadwal, '05:00').map(t => t.label), ['Berikutnya', 'Nanti', 'Nanti', 'Nanti']);
+  const p = L.pilihanAmbil(jadwal, '11:55', '2026-12-16', '2026-12-17');
+  assert.deepEqual(p.map(t => t.hari + ' ' + t.jam), ['Hari ini 14:00', 'Besok 06:30', 'Besok 09:30', 'Besok 12:00', 'Besok 14:00']);
+  assert.equal(L.jamAmbil('12:00'), '12.00 - 12.30');
+  assert.equal(L.jamAmbil('23:45'), '23.45 - 00.15');
+  assert.equal(L.menitMenuju('12:00', '11:45'), 15);
+  assert.equal(L.kategori('pentol kecil'), 'Pentol');
+});
+
+test('jarak GPS', () => {
+  const m = L.jarakMeter(-7.2575, 112.7521, -7.2575, 112.7557);
+  assert.ok(m > 390 && m < 400, m);
+});
+
+test('saran masak besok', () => {
+  // 2026-12-17 hari Kamis. Dua Kamis sebelumnya tercatat: terjual 140 dan 150.
+  const hari = [
+    { tanggal: '2026-12-03', bawa: 150, sisa: 10 }, { tanggal: '2026-12-10', bawa: 160, sisa: 10 },
+    { tanggal: '2026-12-15', bawa: 100, sisa: 0 }, { tanggal: '2026-12-16', bawa: null, sisa: null },
+    { tanggal: '2026-12-17', porsi_pesanan: 18 }
+  ];
+  assert.deepEqual(L.saranMasak(hari, '2026-12-17'), { porsi: 165, rata: 145, hari: 2, samaHari: true, pre: 18 });
+  assert.equal(L.saranMasak(hari, '2026-12-18').samaHari, false);
+  assert.equal(L.saranMasak([], '2026-12-18').porsi, null);
+});
