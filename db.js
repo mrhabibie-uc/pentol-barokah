@@ -20,8 +20,10 @@ async function auth(grant, isi) {
 }
 export const masuk = (email, password) => auth('password', { email, password });
 
+// Tanpa sesi penjual, header Authorization tidak dikirim. Supabase lalu memakai peran anon dari apikey
+// (berlaku untuk anon key lama maupun publishable key baru).
 async function token() {
-  if (!sesi) return KEY;
+  if (!sesi) return null;
   if (Date.now() / 1000 > sesi.expires_at - 60) {
     try { await auth('refresh_token', { refresh_token: sesi.refresh_token }); }
     catch { keluar(); throw new Error('Sesi penjual habis, silakan masuk lagi'); }
@@ -31,8 +33,9 @@ async function token() {
 
 async function minta(path, opsi = {}) {
   if (!siap) throw new Error('Server belum diatur (config.js)');
+  const t = await token();
   const r = await fetch(URL_ + path, {
-    ...opsi, headers: { apikey: KEY, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json', ...opsi.headers }
+    ...opsi, headers: { apikey: KEY, 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}), ...opsi.headers }
   });
   const j = r.status === 204 ? null : await r.json().catch(() => null);
   if (!r.ok) throw new Error(j?.message || 'Gagal terhubung ke server');
