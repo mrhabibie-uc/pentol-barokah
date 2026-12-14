@@ -35,6 +35,11 @@ create table if not exists stempel_log (
   waktu timestamptz not null default now()
 );
 
+-- Proyek Supabase baru tidak memberi izin tabel ke anon/authenticated secara otomatis.
+grant select on penjual to anon, authenticated;
+grant update on penjual to authenticated;
+grant select on pembeli, stempel_log to authenticated;
+
 alter table penjual enable row level security;
 alter table pembeli enable row level security;
 alter table stempel_log enable row level security;

@@ -131,21 +131,21 @@ function kartu() {
   <div class="card list">${p.jadwal.map(t => `<div class="row"><b style="width:56px">${jam(t.jam)}</b><span class="grow">${esc(t.titik)}</span></div>`).join('') || '<p class="mid">Jadwal belum diisi.</p>'}</div>
   <div class="card list" style="margin-top:10px">${p.menu.filter(m => m.tersedia).map(m => `<div class="row"><span class="grow">${esc(m.nama)}</span><b>${L.rupiah(m.harga)}</b></div>`).join('') || '<p class="mid">Menu belum tersedia.</p>'}</div>`;
 }
-let timerKartu, kartuSudahSegar = false;
+// Setiap kali halaman kartu dibuka, posisi rombong dan stempel langsung diperbarui, lalu tiap 30 detik.
+let timerKartu;
+const pasangKeluar = () => { $('#keluar').onclick = () => { data.akun = null; simpan(); location.hash = '#/'; }; };
 async function segarkanKartu() {
-  if (!data.akun) return;
-  const [ok, k] = await Promise.all([muatPenjual(), db.rpc('kartu', { p_wa: data.akun.wa }).catch(() => null)]);
-  if (k && data.akun) Object.assign(data.akun, { nama: k.nama, stempel: k.stempel, voucher: k.voucher });
-  simpan();
-  if ((ok || k) && location.hash === '#/kartu') tampil();
+  clearTimeout(timerKartu);
+  if (!data.akun || location.hash !== '#/kartu') return;
+  const [, k] = await Promise.all([muatPenjual(), db.rpc('kartu', { p_wa: data.akun.wa }).catch(() => null)]);
+  if (!data.akun || location.hash !== '#/kartu') return;
+  if (k) { Object.assign(data.akun, { nama: k.nama, stempel: k.stempel, voucher: k.voucher }); simpan(); }
+  $('#app').innerHTML = kartu(); pasangKeluar();
+  timerKartu = setTimeout(segarkanKartu, 30000);
 }
 function pasangKartu() {
   if (!data.akun) return;
-  $('#keluar').onclick = () => { data.akun = null; simpan(); location.hash = '#/'; };
-  // Layar kartu memperbarui posisi rombong dan stempel tiap 30 detik selama dibuka.
-  clearTimeout(timerKartu);
-  timerKartu = setTimeout(segarkanKartu, kartuSudahSegar ? 30000 : 0);
-  kartuSudahSegar = true;
+  pasangKeluar(); segarkanKartu();
 }
 
 // ---------- masuk penjual ----------
