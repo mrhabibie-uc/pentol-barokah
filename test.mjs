@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import * as L from './logic.js';
 
 const menu = [{ id: 'kecil', harga: 1000 }, { id: 'besar', harga: 3000 }, { id: 'tahu', harga: 2000 }];
-const dataBaru = () => ({ menu, pelanggan: {}, penjualan: [] });
 
 test('normalisasi nomor WhatsApp', () => {
   assert.equal(L.normalisasiWA('0812-3456-7890'), '6281234567890');
@@ -21,34 +20,10 @@ test('total harga dan porsi', () => {
   assert.equal(L.rupiah(11000), 'Rp11.000');
 });
 
-test('stempel +1 per transaksi lunas, pembeli umum tanpa stempel', () => {
-  const d = dataBaru();
-  const a = L.simpanPenjualan(d, { wa: '6281234567890', nama: 'Sari', porsi: { kecil: 5, besar: 2 }, bayar: 'tunai', waktu: 1 });
-  assert.equal(a.stempel, 1);
-  assert.equal(a.jual.total, 11000);
-  L.simpanPenjualan(d, { wa: '6281234567890', porsi: { kecil: 1 }, bayar: 'qris', waktu: 2 });
-  assert.equal(d.pelanggan['6281234567890'].stempel, 2);
-  assert.equal(d.pelanggan['6281234567890'].nama, 'Sari');
-  const umum = L.simpanPenjualan(d, { wa: null, porsi: { tahu: 1 }, bayar: 'tunai', waktu: 3 });
-  assert.equal(umum.stempel, null);
-  assert.equal(d.penjualan.length, 3);
-  assert.throws(() => L.simpanPenjualan(d, { wa: null, porsi: { kecil: 0 }, bayar: 'tunai', waktu: 4 }));
-  assert.throws(() => L.simpanPenjualan(d, { wa: null, porsi: { kecil: 1 }, bayar: 'utang', waktu: 4 }));
-});
-
-test('stempel di kartu berputar 1..10', () => {
-  assert.deepEqual([0, 1, 9, 10, 11, 20, 21].map(L.stempelKartu), [0, 1, 9, 10, 1, 10, 1]);
-});
-
-test('ringkasan hari ini hanya menghitung tanggal yang sama', () => {
-  const d = dataBaru();
-  const pagi = new Date(2026, 11, 10, 7, 0).getTime();
-  const kemarin = new Date(2026, 11, 9, 15, 0).getTime();
-  L.simpanPenjualan(d, { wa: '6281234567890', nama: 'Sari', porsi: { kecil: 3 }, bayar: 'tunai', waktu: pagi });
-  L.simpanPenjualan(d, { wa: null, porsi: { besar: 1 }, bayar: 'qris', waktu: pagi });
-  L.simpanPenjualan(d, { wa: null, porsi: { besar: 9 }, bayar: 'qris', waktu: kemarin });
-  const r = L.ringkasanHari(d.penjualan, '2026-12-10');
-  assert.deepEqual([r.transaksi, r.porsi, r.omzet, r.stempel], [2, 4, 6000, 1]);
+test('menit sejak posisi terakhir terkirim', () => {
+  const t = Date.parse('2026-12-16T07:00:00+07:00');
+  assert.equal(L.menitLalu('2026-12-16T06:45:30+07:00', t), 14);
+  assert.equal(L.menitLalu('2026-12-16T07:01:00+07:00', t), 0);
 });
 
 test('titik mangkal berikutnya', () => {

@@ -28,7 +28,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .card { background: var(--w); border-radius: 18px; box-shadow: var(--shadow); padding: 14px; }
 .note { background: var(--accs); color: #92400E; border-radius: 14px; padding: 12px 14px; font-size: 13px; display: flex; gap: 10px; margin: 12px 0; }
 label { display: block; font-size: 13px; font-weight: 700; color: var(--mid); margin: 16px 0 6px; }
-input[type=text], input[type=tel], input[type=number], input[type=time] {
+input[type=text], input[type=tel], input[type=number], input[type=time], input[type=email], input[type=password] {
   width: 100%; min-height: 50px; border: 1.5px solid var(--line); border-radius: 14px; padding: 0 14px; font: inherit; background: var(--w); color: var(--ink); }
 input:focus { outline: none; border-color: var(--p); }
 input.kode { font-size: 28px; font-weight: 700; letter-spacing: 18px; text-align: center; }
@@ -91,3 +91,13 @@ nav.bawah a[aria-current=page] { color: var(--p); }
 #toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(400px, calc(100% - 40px)); background: var(--gs); color: var(--g);
   border-radius: 16px; padding: 14px 16px; font-weight: 700; box-shadow: var(--shadow); z-index: 9; }
 #toast.err { background: #FEE2E2; color: var(--red); }
+
+.stempel { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.stempel span { aspect-ratio: 1; border-radius: 50%; border: 2px dashed var(--line); display: grid; place-items: center; color: var(--mid); font-size: 13px; font-weight: 700; }
+.stempel span.isi { background: var(--p); border: 0; color: var(--w); }
+.voucher { display: flex; gap: 10px; align-items: center; background: var(--gs); color: var(--g); border-radius: 14px; padding: 12px; margin-top: 12px; font-size: 13px; }
+.voucher-kecil { display: flex; gap: 6px; align-items: center; color: var(--g); font-weight: 700; font-size: 13px; }
+.peta { width: 100%; height: 190px; border: 0; border-radius: 14px; margin: 10px 0 6px; background: var(--soft); }
+.hasil { margin-top: 10px; }
+.hasil.dobel { opacity: .7; }
+.btn.kecil { width: auto; min-height: 40px; margin: 0; padding: 0 14px; font-size: 13px; }

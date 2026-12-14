@@ -20,47 +20,20 @@ export function totalHarga(menu, porsi) {
   return menu.reduce((a, m) => a + m.harga * (porsi[m.id] || 0), 0);
 }
 
-// Catat satu transaksi lunas. Pembeli terdaftar dapat +1 stempel per transaksi (bukan per porsi).
-export function simpanPenjualan(data, { wa, nama, porsi, bayar, waktu }) {
-  const isi = Object.fromEntries(Object.entries(porsi).filter(([, n]) => n > 0));
-  if (!jumlahPorsi(isi)) throw new Error('Pesanan masih kosong');
-  if (bayar !== 'tunai' && bayar !== 'qris') throw new Error('Cara bayar tidak dikenal');
-  const jual = { waktu, wa: wa || null, porsi: isi, total: totalHarga(data.menu, isi), bayar };
-  data.penjualan.push(jual);
-  if (!wa) return { jual, stempel: null };
-  const p = data.pelanggan[wa] || (data.pelanggan[wa] = { nama: nama || 'Pelanggan', stempel: 0 });
-  if (nama) p.nama = nama;
-  p.stempel += 1;
-  return { jual, stempel: p.stempel };
-}
-
-// Stempel yang tampil di kartu: 1..10 (kartu penuh di 10, sisanya kartu berikutnya).
-export const stempelKartu = n => (n === 0 ? 0 : ((n - 1) % MAKS_STEMPEL) + 1);
-
-export const tanggalLokal = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-
-export function ringkasanHari(penjualan, tanggal) {
-  const hari = penjualan.filter(j => tanggalLokal(new Date(j.waktu)) === tanggal);
-  return {
-    transaksi: hari.length,
-    porsi: hari.reduce((a, j) => a + jumlahPorsi(j.porsi), 0),
-    omzet: hari.reduce((a, j) => a + j.total, 0),
-    stempel: hari.filter(j => j.wa).length,
-    daftar: hari
-  };
-}
-
 // jadwal: [{ jam: '06:30', titik }], jamSekarang: 'HH:MM'. Titik berikutnya hari ini, atau null.
 export function titikBerikutnya(jadwal, jamSekarang) {
   return [...jadwal].sort((a, b) => a.jam.localeCompare(b.jam)).find(t => t.jam > jamSekarang) || null;
 }
+
+// Berapa menit sejak waktu ISO tertentu (dibulatkan ke bawah, tidak pernah negatif).
+export const menitLalu = (iso, sekarang) => Math.max(0, Math.floor((sekarang - Date.parse(iso)) / 60000));
 
 // Titik yang sedang berjalan: jadwal terakhir yang jamnya sudah lewat, atau null kalau belum mulai.
 export function titikSekarang(jadwal, jamSekarang) {
   return [...jadwal].sort((a, b) => a.jam.localeCompare(b.jam)).filter(t => t.jam <= jamSekarang).pop() || null;
 }
 
-// Isi QR kartu pembeli, discan penjual di Catat Penjualan.
+// Isi QR kartu pembeli, di-scan penjual di Beri Stempel.
 export const kodeKartu = (wa, nama) => 'PB|' + wa + '|' + nama;
 
 export function bacaKodeKartu(teks) {
