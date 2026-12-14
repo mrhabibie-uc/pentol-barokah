@@ -1,5 +1,6 @@
 // Klien kecil untuk Supabase (REST + Auth) memakai fetch, tanpa library tambahan.
 import { SUPABASE_URL as URL_, SUPABASE_KEY as KEY } from './config.js';
+export { VAPID_PUBLIK } from './config.js';
 
 const SESI = 'pentol-barokah-sesi';
 let sesi = null;
@@ -46,5 +47,9 @@ export const rpc = async (fn, args = {}) => {
   const j = await minta('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args) });
   return Array.isArray(j) ? j[0] : j;
 };
-export const bacaPenjual = async () => (await minta('/rest/v1/penjual?id=eq.1&select=*'))[0];
+// Gambar QRIS tidak ikut diambil di sini (dibaca terpisah saat Checkout) supaya data yang diambil tiap 30 detik tetap kecil.
+export const bacaPenjual = async () => (await minta('/rest/v1/penjual?id=eq.1&select=id,nama,jualan,lat,lng,akurasi,lokasi_at,jadwal,menu,wa'))[0];
+export const baca = path => minta('/rest/v1/' + path);
+export const rpcSemua = (fn, args = {}) => minta('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args) });
+export const fungsi = (nama, isi) => minta('/functions/v1/' + nama, { method: 'POST', body: JSON.stringify(isi) });
 export const ubahPenjual = isi => minta('/rest/v1/penjual?id=eq.1', { method: 'PATCH', body: JSON.stringify(isi), headers: { Prefer: 'return=minimal' } });
