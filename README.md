@@ -5,7 +5,7 @@ Aplikasi web (PWA) untuk usaha pentol keliling ayah saya. Pembeli bisa melihat p
 Proyek capstone mata kuliah Digital Entrepreneurship Product Development, Universitas Ciputra Online Learning.
 Dibuat oleh Miftahur Rohman Habibie.
 
-- Aplikasi: https://mrhabibie-uc.github.io/pentol-barokah/
+- Aplikasi: https://pentolbarokah.tech
 - Panduan pengguna: [PANDUAN.md](PANDUAN.md)
 
 ## Fitur

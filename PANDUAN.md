@@ -1,6 +1,6 @@
 # Panduan Pengguna Pentol Barokah
 
-Buka https://mrhabibie-uc.github.io/pentol-barokah/ di browser HP. Supaya gampang dibuka lagi, pasang aplikasinya di layar utama:
+Buka https://pentolbarokah.tech di browser HP. Supaya gampang dibuka lagi, pasang aplikasinya di layar utama:
 
 - Android (Chrome): ketuk titik tiga di kanan atas, lalu pilih "Tambahkan ke layar utama" atau "Instal aplikasi".
 - iPhone (Safari): ketuk tombol bagikan, lalu pilih "Tambahkan ke Layar Utama".
