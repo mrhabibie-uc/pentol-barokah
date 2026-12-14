@@ -1,6 +1,6 @@
 // Network dulu supaya versi baru langsung terpakai, cache dipakai saat sinyal hilang.
-const CACHE = 'pentol-barokah-v2';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'logic.js', 'vendor/qrcode.mjs', 'vendor/jsQR.js', 'vendor/PlusJakartaSans.ttf',
+const CACHE = 'pentol-barokah-v3';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'logic.js', 'db.js', 'config.js', 'vendor/qrcode.mjs', 'vendor/jsQR.js', 'vendor/PlusJakartaSans.ttf',
   'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(

@@ -11,5 +11,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check app.js && node --check sw.js
+      - run: node --check app.js && node --check db.js && node --check sw.js
       - run: node --test test.mjs
