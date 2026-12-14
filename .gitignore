@@ -1,3 +1,4 @@
 .env
 .DS_Store
 supabase/.vapid.env
+supabase/.temp/
