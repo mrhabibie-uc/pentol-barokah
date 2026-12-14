@@ -55,6 +55,9 @@ test('titik mangkal berikutnya', () => {
   const jadwal = [{ jam: '12:00', titik: 'Depan SDN' }, { jam: '06:30', titik: 'Depan SDN' }, { jam: '09:30', titik: 'Keliling Perum Griya' }];
   assert.equal(L.titikBerikutnya(jadwal, '08:00').jam, '09:30');
   assert.equal(L.titikBerikutnya(jadwal, '12:00'), null);
+  assert.equal(L.titikSekarang(jadwal, '06:00'), null);
+  assert.equal(L.titikSekarang(jadwal, '10:15').titik, 'Keliling Perum Griya');
+  assert.equal(L.titikSekarang(jadwal, '23:00').jam, '12:00');
 });
 
 test('QR kartu pembeli bolak-balik', () => {
