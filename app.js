@@ -252,6 +252,7 @@ function pesan() {
     <div class="step"><button data-min="${esc(m.id)}" aria-label="Kurangi ${esc(m.nama)}">${ik('minus')}</button>
       <output>${k[m.id] || 0}</output><button class="plus" data-plus="${esc(m.id)}" aria-label="Tambah ${esc(m.nama)}">${ik('plus')}</button></div></div>`).join('')
     || `<div class="note">${ik('bag')}<span>Belum ada menu yang tersedia hari ini.</span></div>`}
+  <div class="ruang-keranjang"></div>
   <div class="keranjang"><div class="grow"><span>${n} item</span><b>${L.rupiah(total)}</b></div>
     <a class="btn kecil" href="#/checkout" ${n ? '' : 'aria-disabled="true"'}>Lanjut</a></div>
   ${navPembeli('pesan')}`;
